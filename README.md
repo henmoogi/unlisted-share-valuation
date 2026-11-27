@@ -61,6 +61,8 @@
 
 ## 문의
 
+도구 소개 글: [네이버 블로그](https://blog.naver.com/henmoogi/224494270762)
+
 정확한 평가나 자세한 사항이 필요하면 [네이버 블로그](https://blog.naver.com/henmoogi) 댓글·쪽지나 이메일(henmoogi@gmail.com)로 문의해 주세요.
 
 ## 면책
