@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비상장주식 평가 간이 계산기 (상증법)</title>
+<meta name="description" content="상속세 및 증여세법 비상장주식 보충적 평가액을 요약 금액으로 바로 계산해 보는 간이 계산기와 엑셀 평가 워크북. 2026년 평가기준일 기준, 입력값은 브라우저 밖으로 나가지 않아요.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="비상장주식 평가 간이 계산기 (상증법 보충적 평가)">
+<meta property="og:description" content="순자산가액·3년 순손익액만 넣으면 1주당 평가액과 계산 과정을 보여 주는 간이 계산기. 자세한 평가는 엑셀 워크북으로.">
+<meta property="og:url" content="https://henmoogi.github.io/unlisted-share-valuation/">
+<style>
+:root{--bg:#f4f6f8;--sheet:#ffffff;--ink:#18202a;--ink2:#56616e;--rule:#d8dee6;--accent:#1f3864;--accent-bg:#e6ecf5;--warn:#a33a2c;--warn-bg:#fbecea;--in:#fffbea;--ok:#2f6b3a;--ok-bg:#e7f3e9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#11161c;--sheet:#181f27;--ink:#e3e8ee;--ink2:#9aa6b3;--rule:#2b3540;--accent:#8fb1e8;--accent-bg:#1d2a3d;--warn:#f0948a;--warn-bg:#3a1f1c;--in:#232a20;--ok:#9fd3a8;--ok-bg:#1c2f22;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;padding:24px 16px 48px}
+main{max-width:56rem;margin:0 auto;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:28px 24px}
+h1{font-size:1.7rem;line-height:1.3;margin:0 0 .4rem}
+h2{font-size:1.15rem;margin:2rem 0 .6rem;padding-bottom:.3rem;border-bottom:2px solid var(--rule)}
+h3{font-size:1rem;margin:1.2rem 0 .4rem}
+p,li{max-width:70ch}
+.lead{color:var(--ink2);margin:.2rem 0 1rem}
+.notice{background:var(--warn-bg);border-left:4px solid var(--warn);padding:.7rem 1rem;border-radius:6px;margin:1rem 0}
+.notice b{color:var(--warn)}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:.6rem 1rem;border-radius:8px;margin:.3rem .3rem .3rem 0}
+@media (prefers-color-scheme:dark){.btn{color:#11161c}}
+.small{font-size:.9rem;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--rule);padding:.45rem .6rem;vertical-align:top;text-align:left}
+th{background:var(--accent-bg)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+#steps th{width:45%}
+fieldset{border:1px solid var(--rule);border-radius:8px;margin:1rem 0;padding:.6rem 1rem 1rem}
+legend{font-weight:700;padding:0 .3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.6rem 1rem}
+label.f{display:block;font-size:.92rem}
+label.f span{display:block;color:var(--ink2);font-size:.85rem}
+input[type=text],input[type=date],select{width:100%;font:inherit;padding:.4rem .5rem;border:1px solid var(--rule);border-radius:6px;background:var(--in);color:var(--ink)}
+input.amt{text-align:right;font-variant-numeric:tabular-nums}
+.hint{font-size:.82rem;color:var(--ink2);min-height:1.2em}
+.chk{display:flex;gap:.5rem;align-items:flex-start;margin:.3rem 0;font-size:.95rem}
+.chk input{margin-top:.35rem}
+.result{background:var(--ok-bg);border:1px solid var(--rule);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.result .big{font-size:1.8rem;font-weight:700;color:var(--ok);line-height:1.3}
+.result .sub{color:var(--ink2);font-size:.95rem}
+.err{color:var(--warn);font-weight:700}
+ol li,ul li{margin:.25rem 0}
+footer{max-width:56rem;margin:1rem auto 0;font-size:.85rem;color:var(--ink2)}
+@media (max-width:560px){main{padding:20px 16px}h1{font-size:1.4rem}.result .big{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>비상장주식 평가 간이 계산기 <span class="small">(상증법 보충적 평가, 2026년 평가기준일 기준)</span></h1>
+  <p class="lead">상속세 및 증여세법(§63①1호나목, 시행령 §54~§56)의 비상장주식 보충적 평가액을 요약 금액으로 바로 계산해 봅니다. 영업권 가산 전 순자산가액과 최근 3년 순손익액, 주식수만 넣으면 1주당 평가액과 계산 과정이 나옵니다. 계정별로 자세히 평가하려면 아래 엑셀 워크북을 내려받아 쓰세요.</p>
+
+  <div class="notice">
+    <b>검토·학습용 계산 도구입니다.</b> 신고·제출 전에 반드시 세무 전문가의 검토를 받으세요. 계산 결과의 정확성을 보증하지 않으며(무보증), 이 도구로 생긴 결과에 대해 책임지지 않습니다.<br>
+    <b>입력값은 이 브라우저 안에서만 계산</b>되고 어디로도 보내지지 않습니다. 법령은 2026-11-27 국가법령정보센터 현행 조문으로 확인했습니다.
+  </div>
+
+  <h2>계산기</h2>
+  <form id="f" autocomplete="off" onsubmit="return false">
+    <fieldset>
+      <legend>1. 기본</legend>
+      <div class="grid">
+        <label class="f">평가기준일<span>상속개시일·증여일</span><input type="date" id="valDate" value="2026-06-30"></label>
+        <label class="f">평가용 발행주식총수 (주)<span>소각·감자 목적 자기주식은 뺀 수</span><input type="text" inputmode="numeric" class="amt" id="shares" placeholder="예: 200,000"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. 순자산</legend>
+      <div class="grid">
+        <label class="f">영업권 가산 전 순자산가액 (원)<span>상증법으로 평가한 자산 - 부채, 준비금·충당금·법인세 등 조정 반영 후</span><input type="text" inputmode="numeric" class="amt" id="naPre" placeholder="예: 5,148,000,000"><div class="hint" data-for="naPre"></div></label>
+        <label class="f">자산총액 중 부동산등 비율 (%)<span>토지·건물·부동산 권리. 80% 이상이면 순자산가치만 평가 대상</span><input type="text" inputmode="decimal" id="reRatio" placeholder="예: 35"></label>
+        <label class="f">자산총액 중 주식등 비율 (%)<span>80% 이상이면 순자산가치만 평가 대상</span><input type="text" inputmode="decimal" id="stRatio" placeholder="예: 6"></label>
+        <label class="f">부동산과다보유법인 (소득세법 기준 50% 이상)<span>'자동'은 위 부동산등 비율로 본 참고값</span>
+          <select id="reHeavy"><option value="">자동</option><option value="Y">해당</option><option value="N">해당 없음</option></select></label>
+        <label class="f">매입한 영업권 등 세무상 장부가액 (원, 선택)<span>이미 자산에 있는 매입 영업권. 계산된 영업권에서 뺍니다</span><input type="text" inputmode="numeric" class="amt" id="gwBought" placeholder="없으면 비움"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. 최근 3년 순손익액</legend>
+      <p class="small">각 사업연도 소득금액에 상증령 §56④의 가산·차감, 유상증자·감자 반영, 1년 미만 사업연도 연환산까지 마친 금액을 넣습니다. 1년 전 = 평가기준일 직전에 끝난 사업연도입니다(평가기준일이 사업연도 종료일이면 그 사업연도를 1년 전으로 볼 수 있음).</p>
+      <div class="grid">
+        <label class="f">1년 전 사업연도 순손익액 (원)<input type="text" inputmode="numeric" class="amt" id="ni1"><div class="hint" data-for="ni1"></div></label>
+        <label class="f">2년 전 사업연도 순손익액 (원)<input type="text" inputmode="numeric" class="amt" id="ni2"><div class="hint" data-for="ni2"></div></label>
+        <label class="f">3년 전 사업연도 순손익액 (원)<input type="text" inputmode="numeric" class="amt" id="ni3"><div class="hint" data-for="ni3"></div></label>
+      </div>
+      <details><summary class="small">사업연도별 환산주식수가 발행주식총수와 다르면 (선택)</summary>
+        <div class="grid">
+          <label class="f">1년 전 환산주식수<input type="text" inputmode="numeric" class="amt" id="sh1" placeholder="비우면 발행주식총수"></label>
+          <label class="f">2년 전 환산주식수<input type="text" inputmode="numeric" class="amt" id="sh2" placeholder="비우면 발행주식총수"></label>
+          <label class="f">3년 전 환산주식수<input type="text" inputmode="numeric" class="amt" id="sh3" placeholder="비우면 발행주식총수"></label>
+        </div>
+        <p class="small">평가기준일 전에 증자·감자가 있었으면 그 전 사업연도말 주식수를 환산합니다(상증칙 §17의3⑤). 보통 평가용 발행주식총수와 같아집니다.</p>
+      </details>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. 순자산가치로만 평가하는 사유 (상증령 §54④)와 영업권</legend>
+      <label class="chk"><input type="checkbox" id="na1"><span>1호: 신고기한 안에 청산 중이거나 사업자의 사망 등으로 사업을 계속하기 어려움</span></label>
+      <label class="chk"><input type="checkbox" id="na2"><span>2호: 사업개시 전, 사업개시 후 3년 미만, 휴업·폐업 중</span></label>
+      <label class="chk"><input type="checkbox" id="na6"><span>6호: 정관상 존속기한이 확정돼 있고 잔여 존속기한이 3년 이내</span></label>
+      <p class="small">3호(부동산 80% 이상)·5호(주식 80% 이상)는 위 비율로 자동 판단합니다. 2026.2.27 신설 단서에 따라 3·5호는 가중평균액이 1주당 순자산가치보다 낮을 때만 순자산가치로 평가합니다. 이 계산기는 평가기준일이 2026.2.27 이후이면 단서를 적용합니다(부칙 "이 영 시행 이후 평가하는 경우"). 그 전 평가기준일을 지금 평가하는 경우처럼 다르게 볼 사정이 있으면 아래에서 고르세요.</p>
+      <label class="f" style="max-width:20rem">§54④ 단서(3·5호)<select id="proviso"><option value="자동">자동(평가기준일 기준)</option><option value="적용">적용</option><option value="미적용">미적용</option></select></label>
+      <label class="chk"><input type="checkbox" id="gwEx3"><span>평가기준일이 속하는 사업연도 전 3년 내 사업연도부터 계속 결손 (영업권 가산 제외, §55③3호)</span></label>
+      <label class="chk"><input type="checkbox" id="gwExc2"><span>2호에 해당하지만 개인사업을 법인으로 전환해 사업기간 합계가 3년 이상 (영업권 가산, §55③2호 단서)</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. 최대주주등 할증 (상증법 §63③)</legend>
+      <label class="chk"><input type="checkbox" id="isMajor"><span>평가 대상 주식이 최대주주등(최대주주와 특수관계인 그룹)의 주식</span></label>
+      <div class="grid">
+        <label class="f">기업 규모<span>중견기업은 직전 3개 사업연도 평균 매출 5천억원 미만만 할증 제외</span>
+          <select id="size"><option>일반기업</option><option>중소기업</option><option>중견기업(평균매출 5천억 미만)</option></select></label>
+        <label class="f">최대주주등 지분율 (%)<span>2019년 이전 평가기준일만 할증률에 영향(50% 초과 30%)</span><input type="text" inputmode="decimal" id="majorPct" placeholder="예: 60"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="excAny"><span>그 밖의 할증 제외 사유에 해당 (상증령 §53⑧ 1~8호: 3년 계속 결손, 전후 6개월 안 전부 매각, 합병 등 이익 계산, 3년 내 개시 후 영업손실, 청산 확정, 명의신탁 등)</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>6. 끝수</legend>
+      <label class="f">원 단위 미만<select id="roundMode"><option>절사</option><option>반올림</option></select></label>
+    </fieldset>
+  </form>
+
+  <div class="result" id="result" aria-live="polite"><span class="sub">주식수, 순자산가액, 순손익액을 넣으면 결과가 나옵니다.</span></div>
+  <div id="steps"></div>
+
+  <h2>엑셀 평가 워크북 내려받기</h2>
+  <p>계정별 재무상태표에 상증법 평가액을 넣으면 순자산 조정, 3년 세무조정 항목, 증자·감자 월할, 영업권, 가중평균, 할증, 주주별 평가액, 국세청 「비상장주식 등 평가서」 서식 출력까지 계산하는 엑셀 워크북입니다. 간이 계산기와 같은 규칙표를 씁니다.</p>
+  <p class="small">자산 하나하나의 상증법 평가액(공시지가·기준시가, 임대료 환산가액, 담보 재산, 보유 주식, 장부가액 하한 등)은 워크북 안내와 점검표의 기준에 따라 직접 계산해 넣습니다. 자료제출 양식(PKG)은 회사에서 평가 자료를 받는 서식이며, 받은 양식을 워크북 입력으로 자동으로 바꾸는 도구는 공개판에 없습니다.</p>
+  <a class="btn" href="비상장주식평가_상증법_템플릿_v2026.11.xlsx" download>평가 워크북 (빈 양식)</a>
+  <a class="btn" href="비상장주식평가_상증법_예시_가상사례_v2026.11.xlsx" download>평가 워크북 작성 예시 (가상 회사)</a>
+  <a class="btn" href="비상장주식평가_자료제출PKG_v2026.11.xlsx" download>회사 자료제출 양식(PKG)</a>
+  <a class="btn" href="비상장주식평가_자료제출PKG_작성예시(가상).xlsx" download>자료제출 양식 작성 예시 (가상)</a>
+  <p class="small">v2026.11. 엑셀(마이크로소프트 365)과 LibreOffice에서 수식 결과를 확인했습니다. 매크로는 없습니다. 노란 칸만 입력하고, 0_안내 시트에 작성 순서가 있습니다. 예시의 회사·숫자는 모두 가상입니다.</p>
+
+  <h2>간이 계산기가 다루지 않는 것</h2>
+  <ul>
+    <li>자산·부채 하나하나의 상증법 평가(토지 공시지가, 건물 기준시가, 임대료 환산가액, 담보 재산, 보유 주식 재평가, 장부가액 하한 등): 엑셀 워크북에서 합니다.</li>
+    <li>시가(평가기간 안 매매·감정가액)가 있는지 판단, 1주당 추정이익, 평가심의위원회 평가(§54⑥).</li>
+    <li>합병·분할 기간 순손익 합산, 사업연도 변경으로 이어진 짧은 사업연도의 묶음 계산, 사업개시 3년 미만 법인의 영업권 가중치, 일시 보유 자기주식 특례 산식, 순환출자.</li>
+    <li>부동산과다보유법인·최대주주등·할증 제외 사유는 직접 판단해 고릅니다. 계산기는 판단을 대신하지 않습니다.</li>
+  </ul>
+
+  <h2>계산 규칙</h2>
+  <table>
+    <tr><th>1주당 순손익가치</th><td>1주당 최근 3년 순손익액 가중평균 {(1년 전 × 3 + 2년 전 × 2 + 3년 전) ÷ 6, 음수면 0} ÷ 10% (상증령 §54①·§56①, 상증칙 §17)</td></tr>
+    <tr><th>영업권</th><td>{가중평균 순손익액 × 50% - 자기자본(영업권 가산 전 순자산가액, 음수면 0) × 10%}의 5년 연금현가(10%), 음수면 0. 순자산가치만 평가 1·3호, 2호(법인전환 예외 제외), 3년 계속 결손이면 가산하지 않음 (상증령 §59②, §55③, 상증칙 §19①, 재삼46014-2549). 3호 법인이 단서로 가중평균 평가되는 경우에도 가산하지 않는 것은 조문 문언에 따른 이 도구의 가정입니다(해석 없음).</td></tr>
+    <tr><th>1주당 순자산가치</th><td>(영업권 가산 전 순자산가액 + 영업권) ÷ 평가용 발행주식총수 (상증령 §54②, §55)</td></tr>
+    <tr><th>가중평균</th><td>일반법인 순손익가치 3 : 순자산가치 2, 부동산과다보유법인 2 : 3. 1주당 순자산가치의 80%보다 낮으면 80% (상증령 §54①)</td></tr>
+    <tr><th>순자산가치만 평가</th><td>§54④ 1·2·6호, 3·5호(단서: 가중평균액이 순자산가치보다 낮을 때만. 이 도구는 평가기준일이 2026.2.27 이후이면 적용, 부칙 제36131호 §11)</td></tr>
+    <tr><th>최대주주등 할증</th><td>20% 가산. 중소기업, 평균 매출 5천억원 미만 중견기업, §53⑧ 사유는 제외. 2019년 이전 평가기준일은 지분 50% 초과 30% (상증법 §63③, 상증령 §53)</td></tr>
+    <tr><th>끝수</th><td>1주당 금액은 원 미만 절사(기본)</td></tr>
+  </table>
+  <p class="small">평가기준일별 하한율·할증률·할증 제외 범위·단서 적용 여부는 엑셀 워크북의 9_규칙표와 같은 표를 씁니다(2017.4.1~2018.3.31 하한 70% 등). 2018.4.1 전 평가기준일은 옛 규정이 달라 결과를 직접 확인하세요.</p>
+
+  <h2>근거와 검증</h2>
+  <p>상속세 및 증여세법(2026.1.2 시행)·같은 법 시행령(2026.10.1 시행, 대통령령 제36741호)·시행규칙(2026.3.20 시행)의 국가법령정보센터 현행 조문과 부칙, 국세청 해석 사례. 계산은 엑셀 워크북, 따로 만든 독립 계산 코드, 손으로 푼 경계 사례와 서로 맞춰 보았습니다. 법령이 바뀌면 새 판을 올리고 아래 이력에 적습니다.</p>
+
+  <h2>문의</h2>
+  <p id="contact">정확한 평가나 자세한 사항이 필요하면 네이버 블로그(<a href="https://blog.naver.com/henmoogi">blog.naver.com/henmoogi</a>) 댓글·쪽지나 이메일(<a href="mailto:henmoogi@gmail.com">henmoogi@gmail.com</a>)로 문의해 주세요.</p>
+
+  <h2>면책</h2>
+  <p>개인이 만든 비공식 계산 도구로 국세청과 관계가 없습니다. 결과는 참고자료이며 정확성·완전성을 보증하지 않습니다. 실제 평가와 신고는 관련 법령·해석과 전문가 검토를 거쳐 판단하십시오.</p>
+
+  <h2>이력</h2>
+  <ul class="small">
+    <li>v2026.11 (2026-11-27): 첫 공개. 2026년 평가기준일 기준.</li>
+  </ul>
+</main>
+<footer>MIT License · 소스와 이력: <a href="https://github.com/henmoogi/unlisted-share-valuation">GitHub</a></footer>
+
+<script src="rules.js"></script>
+<script src="calc.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var AMT = ["shares", "naPre", "gwBought", "ni1", "ni2", "ni3", "sh1", "sh2", "sh3"];
+
+  function parseNum(s) {
+    if (s == null) return null;
+    s = String(s).replace(/[,\s원주]/g, "");
+    if (s === "" || s === "-") return null;
+    var neg = /^[-△▽]/.test(s);
+    s = s.replace(/^[-△▽]/, "");
+    var x = Number(s);
+    if (!isFinite(x)) return NaN;
+    return neg ? -x : x;
+  }
+  function won(x) { return (x < 0 ? "-" : "") + Math.abs(Math.round(x)).toLocaleString("ko-KR"); }
+  function korUnit(x) {
+    if (x == null || isNaN(x) || Math.abs(x) < 1e4) return "";
+    var a = Math.abs(x), eok = Math.floor(a / 1e8), man = Math.floor((a % 1e8) / 1e4), parts = [];
+    if (eok) parts.push(eok.toLocaleString("ko-KR") + "억");
+    if (man) parts.push(man.toLocaleString("ko-KR") + "만");
+    return "약 " + (x < 0 ? "-" : "") + parts.join(" ") + "원";
+  }
+
+  // 입력 중에도 천 단위 쉼표, 커서 위치 유지
+  function formatAmt(el) {
+    var old = el.value, pos = el.selectionStart == null ? old.length : el.selectionStart;
+    var digitsBefore = old.slice(0, pos).replace(/[^0-9]/g, "").length;
+    var neg = /^\s*[-△]/.test(old);
+    var digits = old.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+    var out = (neg ? "-" : "") + (digits ? Number(digits).toLocaleString("ko-KR") : "");
+    if (out === old) return;
+    el.value = out;
+    var count = 0, i = 0;
+    for (; i < out.length && count < digitsBefore; i++) if (/[0-9]/.test(out[i])) count++;
+    if (neg && digitsBefore === 0) i = 1;
+    try { el.setSelectionRange(i, i); } catch (e) {}
+  }
+
+  function pct(id) { var v = parseNum($(id).value); return v == null || isNaN(v) ? null : v / 100; }
+
+  function render() {
+    AMT.forEach(function (id) {
+      var h = document.querySelector('.hint[data-for="' + id + '"]');
+      if (h) h.textContent = korUnit(parseNum($(id).value));
+    });
+    var shares = parseNum($("shares").value), naPre = parseNum($("naPre").value);
+    var ni = ["ni1", "ni2", "ni3"].map(function (id) { return parseNum($(id).value); });
+    var vd = $("valDate").value;
+    var res = $("result"), steps = $("steps");
+    if (!vd || shares == null || naPre == null || ni.some(function (x) { return x == null; })) {
+      res.innerHTML = '<span class="sub">평가기준일, 주식수, 순자산가액, 3년 순손익액을 모두 넣으면 결과가 나옵니다.</span>';
+      steps.innerHTML = "";
+      return;
+    }
+    if ([shares, naPre].concat(ni).some(isNaN) || shares <= 0) {
+      res.innerHTML = '<span class="err">숫자를 확인해 주세요. 주식수는 0보다 커야 합니다.</span>';
+      steps.innerHTML = "";
+      return;
+    }
+    var shY = ["sh1", "sh2", "sh3"].map(function (id) { var v = parseNum($(id).value); return v == null || isNaN(v) || v <= 0 ? shares : v; });
+    var inp = {
+      valDate: vd, shares: shares, naPre: naPre, ni: ni, shY: shY, reRatio: pct("reRatio"), stRatio: pct("stRatio"),
+      na1: $("na1").checked, na2: $("na2").checked, na6: $("na6").checked, reHeavy: $("reHeavy").value || null,
+      gwExc2: $("gwExc2").checked, gwEx3: $("gwEx3").checked, gwBought: parseNum($("gwBought").value) || 0,
+      size: $("size").value, isMajor: $("isMajor").checked, excAny: $("excAny").checked, majorPct: pct("majorPct") || 0,
+      roundMode: $("roundMode").value, proviso: $("proviso").value
+    };
+    var r = UsvCalc.evaluate(inp), rule = r.rule;
+    var na = [1, 2, 3, 5, 6].filter(function (k) { return r.NA[k] === "Y"; }).map(function (k) { return k + "호"; });
+    var head = '<div class="sub">1주당 평가액' + (inp.isMajor && r.PREM_RATE > 0 ? " (최대주주등 할증 " + Math.round(r.PREM_RATE * 100) + "% 가산 후)" : "") + "</div>" +
+      '<div class="big">' + won(r.VAL_FINAL) + "원</div>";
+    if (inp.isMajor && r.PREM_RATE > 0) head += '<div class="sub">할증 전 ' + won(r.VAL_PRE) + "원</div>";
+    if (inp.isMajor && r.PREM_RATE === 0) head += '<div class="sub">최대주주등이지만 할증 제외(' + (r.SIZE_EX ? "기업 규모" : "§53⑧ 사유") + ")</div>";
+    head += '<div class="sub">' + (r.ONLY_NA === "Y" ? "순자산가치로만 평가(§54④ " + na.join("·") + ")" :
+      (r.VAL_PRE === r.FLOOR && r.FLOOR > r.WAVG ? "가중평균액이 하한보다 낮아 순자산가치의 " + Math.round(rule.floor * 100) + "% 적용" : "순손익가치와 순자산가치 가중평균")) + "</div>";
+    if (vd < "2018-04-01") head += '<div class="err">2018.4.1 전 평가기준일은 하한·순자산가치만 평가 사유 등 옛 규정이 달라 이 계산과 다를 수 있습니다. 직접 확인하세요.</div>';
+    if (r.NA[3] === "Y" && r.ONLY_NA === "N" && r.GW_CALC > 0) head += '<div class="sub">부동산 80% 이상(3호)이지만 단서로 가중평균 평가: 영업권 ' + won(r.GW_CALC) + '원은 가산하지 않았습니다(이 도구의 가정, 해석 없음).</div>';
+    res.innerHTML = head;
+
+    var rows = [
+      ["1주당 순손익액 (1년 전 / 2년 전 / 3년 전)", r.EPS.map(won).join(" / ") + "원"],
+      ["가중평균 1주당 순손익액 (×3, ×2, ×1 ÷ 6)", won(r.WAVG_EPS) + "원"],
+      ["1주당 순손익가치 (÷ " + Math.round(rule.caprate * 100) + "%)", won(r.NI_VALUE) + "원"],
+      ["영업권", r.GW_EXCLUDED ? "가산 제외(§55③)" : (r.HALF - r.NORMAL <= 0 ? "0원 (초과이익이 없음: 순손익 50% " + won(r.HALF) + "원 ≤ 순자산 10% " + won(r.NORMAL) + "원)" :
+        won(r.GW_FINAL) + "원 (초과이익 " + won(r.HALF - r.NORMAL) + "원 × 연금현가 " + r.ANNUITY.toFixed(4) + (inp.gwBought ? ", 매입 영업권 " + won(inp.gwBought) + "원 차감" : "") + ")")],
+      ["순자산가액 (영업권 포함)", won(r.NET_ASSET) + "원"],
+      ["1주당 순자산가치", won(r.NAV_PS) + "원"],
+      ["부동산과다보유법인", r.RE_HEAVY === "Y" ? "해당 (순손익 2 : 순자산 3)" : "해당 없음 (순손익 3 : 순자산 2)"],
+      ["가중평균액", won(r.WAVG) + "원"],
+      ["하한 (1주당 순자산가치 × " + Math.round(rule.floor * 100) + "%)", rule.floor ? won(r.FLOOR) + "원" : "없음"],
+      ["순자산가치만 평가 (§54④)", na.length ? na.join("·") + " 해당" + ((r.NA[3] === "Y" || r.NA[5] === "Y") && r.PROVISO ? ", 3·5호는 단서 적용(가중평균액 < 순자산가치일 때만)" : "") + " → " + (r.ONLY_NA === "Y" ? "순자산가치" : "가중평균 적용") : "해당 없음"],
+      ["1주당 평가액 (할증 전)", won(r.VAL_PRE) + "원"],
+      ["최대주주등 할증률", inp.isMajor ? Math.round(r.PREM_RATE * 100) + "%" : "해당 없음(최대주주등 아님)"],
+    ];
+    steps.innerHTML = "<h3>계산 과정</h3><table>" + rows.map(function (x) { return "<tr><th>" + x[0] + '</th><td class="num">' + x[1] + "</td></tr>"; }).join("") +
+      "<tr><th>적용 규칙</th><td>" + rule.start + " 이후 평가분. " + rule.note + "</td></tr></table>";
+  }
+
+  AMT.forEach(function (id) { $(id).addEventListener("input", function () { formatAmt(this); render(); }); });
+  ["valDate", "reRatio", "stRatio", "majorPct"].forEach(function (id) { $(id).addEventListener("input", render); });
+  ["reHeavy", "size", "roundMode", "proviso", "na1", "na2", "na6", "gwEx3", "gwExc2", "isMajor", "excAny"].forEach(function (id) { $(id).addEventListener("change", render); });
+  render();
+})();
+</script>
+</body>
+</html>
